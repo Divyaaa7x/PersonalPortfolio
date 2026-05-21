@@ -77,23 +77,29 @@ function typeEffect() {
 
 typeEffect();
 
-/* ========== SCROLL REVEAL ANIMATIONS ========== */
-const revealElements = document.querySelectorAll('.reveal');
+/* ========== NAVBAR SCROLL EFFECT ========== */
+const header = document.querySelector('.header');
 
-function checkReveal() {
-  const windowHeight = window.innerHeight;
-  const revealThreshold = 120;
-
-  revealElements.forEach(el => {
-    const rect = el.getBoundingClientRect();
-    if (rect.top < windowHeight - revealThreshold) {
-      el.classList.add('active');
-    }
-  });
+function toggleNavShadow() {
+  header.classList.toggle('scrolled', window.scrollY > 50);
 }
 
-window.addEventListener('scroll', checkReveal);
-window.addEventListener('load', checkReveal);
+window.addEventListener('scroll', toggleNavShadow);
+window.addEventListener('load', toggleNavShadow);
+
+/* ========== INTERSECTION OBSERVER — SCROLL REVEAL ========== */
+const revealElements = document.querySelectorAll('.reveal');
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('active');
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.15, rootMargin: '0px 0px -50px 0px' });
+
+revealElements.forEach(el => observer.observe(el));
 
 /* ========== ACTIVE NAVBAR LINK ON SCROLL ========== */
 const sections = document.querySelectorAll('section');
@@ -122,24 +128,20 @@ window.addEventListener('scroll', updateActiveLink);
 /* ========== ANIMATED SKILL BARS ========== */
 const skillBars = document.querySelectorAll('.skill-progress');
 
-function animateSkillBars() {
-  skillBars.forEach(bar => {
-    const rect = bar.getBoundingClientRect();
-    const isVisible = rect.top < window.innerHeight - 100;
-
-    if (isVisible && !bar.classList.contains('animated')) {
+const skillObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const bar = entry.target;
       const progress = bar.getAttribute('data-progress');
       bar.style.width = '0';
-      setTimeout(() => {
-        bar.style.width = progress + '%';
-      }, 200);
+      setTimeout(() => { bar.style.width = progress + '%'; }, 200);
       bar.classList.add('animated');
+      skillObserver.unobserve(bar);
     }
   });
-}
+}, { threshold: 0.5 });
 
-window.addEventListener('scroll', animateSkillBars);
-window.addEventListener('load', animateSkillBars);
+skillBars.forEach(bar => skillObserver.observe(bar));
 
 /* ========== SCROLL TO TOP BUTTON ========== */
 const scrollTopBtn = document.getElementById('scrollTopBtn');

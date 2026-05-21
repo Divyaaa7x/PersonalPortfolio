@@ -231,12 +231,29 @@
           </div>
         </div>
         <form id="contactForm" class="contact-form reveal">
-          <input type="text" id="name" placeholder="Name" required>
-          <input type="email" id="email" placeholder="Email" required>
-          <textarea id="message" placeholder="Message"></textarea>
-          <button type="submit" class="btn btn-primary submit-btn">Send</button>
+          <div class="input-group">
+            <input type="text" id="name" placeholder="Name" required autocomplete="off">
+            <span class="error-msg" id="nameError"></span>
+          </div>
+          <div class="input-group">
+            <input type="email" id="email" placeholder="Email" required autocomplete="off">
+            <span class="error-msg" id="emailError"></span>
+          </div>
+          <div class="input-group">
+            <textarea id="message" placeholder="Message" rows="5"></textarea>
+            <span class="error-msg" id="messageError"></span>
+          </div>
+          <button type="submit" class="btn btn-primary submit-btn" id="submitBtn">
+            <span class="btn-text">Send Message</span>
+            <span class="spinner"></span>
+          </button>
         </form>
       </div>
+    </div>
+    <!-- Success Toast -->
+    <div id="successToast" class="toast">
+      <span class="toast-icon">&#10003;</span>
+      <span class="toast-text">Message Sent Successfully!</span>
     </div>
   </section>
 
@@ -277,45 +294,95 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    // ---- Contact Form Submission to Firestore ----
+    // ---- Contact Form — Improved Validation & Submission ----
     const contactForm = document.getElementById('contactForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const nameInput = document.getElementById('name');
+    const emailInput = document.getElementById('email');
+    const messageInput = document.getElementById('message');
+    const nameError = document.getElementById('nameError');
+    const emailError = document.getElementById('emailError');
+    const messageError = document.getElementById('messageError');
+    const successToast = document.getElementById('successToast');
 
+    // --- Real-time validation on typing ---
+    nameInput.addEventListener('input', () => validateField(nameInput, nameError, nameInput.value.trim().length >= 2, 'Name must contain at least 2 characters'));
+    emailInput.addEventListener('input', () => validateField(emailInput, emailError, /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInput.value.trim()), 'Invalid Email Address'));
+    messageInput.addEventListener('input', () => validateField(messageInput, messageError, messageInput.value.trim().length >= 10, 'Message must contain at least 10 characters'));
+
+    function validateField(input, errorEl, condition, msg) {
+      const group = input.closest('.input-group');
+      if (input.value.trim() === '') {
+        group.classList.remove('error', 'success');
+        errorEl.textContent = '';
+        return;
+      }
+      if (condition) {
+        group.classList.remove('error');
+        group.classList.add('success');
+        errorEl.textContent = '';
+      } else {
+        group.classList.remove('success');
+        group.classList.add('error');
+        errorEl.textContent = '\u274C ' + msg;
+      }
+    }
+
+    // --- Show toast ---
+    function showToast() {
+      successToast.classList.add('show');
+      setTimeout(() => successToast.classList.remove('show'), 4000);
+    }
+
+    // --- Submit handler ---
     contactForm.addEventListener('submit', async (e) => {
       e.preventDefault();
 
-      const name = document.getElementById('name').value.trim();
-      const email = document.getElementById('email').value.trim();
-      const message = document.getElementById('message').value.trim();
-      const submitBtn = contactForm.querySelector('.submit-btn');
-
-      // Validation
+      const name = nameInput.value.trim();
+      const email = emailInput.value.trim();
+      const message = messageInput.value.trim();
       let valid = true;
-      const inputs = [document.getElementById('name'), document.getElementById('email'), document.getElementById('message')];
-      inputs.forEach(el => el.style.borderColor = '');
 
-      if (name.length < 2) { document.getElementById('name').style.borderColor = '#f50057'; valid = false; }
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { document.getElementById('email').style.borderColor = '#f50057'; valid = false; }
-      if (message.length < 10) { document.getElementById('message').style.borderColor = '#f50057'; valid = false; }
+      // Final validation
+      const groups = [nameInput, emailInput, messageInput].map(el => el.closest('.input-group'));
+      groups.forEach(g => g.classList.remove('error', 'success'));
+
+      if (name.length < 2) {
+        nameInput.closest('.input-group').classList.add('error');
+        nameError.textContent = '\u274C Name must contain at least 2 characters';
+        valid = false;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        emailInput.closest('.input-group').classList.add('error');
+        emailError.textContent = '\u274C Invalid Email Address';
+        valid = false;
+      }
+      if (message.length < 10) {
+        messageInput.closest('.input-group').classList.add('error');
+        messageError.textContent = '\u274C Message must contain at least 10 characters';
+        valid = false;
+      }
 
       if (!valid) return;
 
+      // Show loading state
+      submitBtn.classList.add('loading');
+      submitBtn.disabled = true;
+
       try {
         await addDoc(collection(db, 'messages'), { name, email, message, timestamp: new Date().toISOString() });
-        submitBtn.textContent = 'Message Sent!';
-        submitBtn.style.background = '#28a745';
-        submitBtn.disabled = true;
-        setTimeout(() => {
-          submitBtn.textContent = 'Send';
-          submitBtn.style.background = '';
-          submitBtn.disabled = false;
-          contactForm.reset();
-          inputs.forEach(el => el.style.borderColor = '');
-        }, 3000);
+        submitBtn.classList.remove('loading');
+        submitBtn.disabled = false;
+        contactForm.reset();
+        groups.forEach(g => g.classList.remove('success'));
+        showToast();
       } catch (err) {
-        submitBtn.textContent = 'Failed — try again';
+        submitBtn.classList.remove('loading');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Failed \u2014 try again';
         submitBtn.style.background = '#f50057';
         setTimeout(() => {
-          submitBtn.textContent = 'Send';
+          submitBtn.innerHTML = '<span class="btn-text">Send Message</span><span class="spinner"></span>';
           submitBtn.style.background = '';
         }, 3000);
       }
