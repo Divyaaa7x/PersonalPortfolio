@@ -388,6 +388,19 @@ img {
   box-shadow: 0 8px 25px rgba(108, 99, 255, 0.4);
 }
 
+.btn-outline {
+  background: transparent;
+  color: var(--text);
+  border: 2px solid var(--border);
+}
+
+.btn-outline:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  transform: translateY(-3px) scale(1.03);
+  box-shadow: 0 8px 25px rgba(108, 99, 255, 0.15);
+}
+
 .hero-social {
   display: flex;
   gap: 15px;
@@ -699,6 +712,61 @@ img {
   color: var(--primary);
   font-size: 0.8rem;
   font-weight: 500;
+}
+
+/* Project Action Buttons */
+.project-buttons {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+  flex-wrap: wrap;
+}
+
+.btn-sm {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 18px;
+  border-radius: 50px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  transition: all var(--transition);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.btn-github {
+  background: var(--text);
+  color: var(--bg);
+  border: none;
+}
+
+.btn-github:hover {
+  background: var(--primary);
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+.btn-demo {
+  background: var(--gradient);
+  color: #fff;
+  border: none;
+  box-shadow: 0 4px 12px rgba(108, 99, 255, 0.3);
+}
+
+.btn-demo:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(108, 99, 255, 0.45);
+}
+
+[data-theme="dark"] .btn-github {
+  background: #e4e4e4;
+  color: #1a1a2e;
+}
+
+[data-theme="dark"] .btn-github:hover {
+  background: var(--primary);
+  color: #fff;
 }
 
 /* ========== PROJECT FILTERS ========== */
@@ -1013,6 +1081,43 @@ img {
 .footer-text {
   font-size: 0.9rem;
   color: var(--text-light);
+}
+
+/* Footer Deploy Badge */
+.footer-deploy {
+  margin: 5px 0;
+}
+
+.footer-deploy a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--text-light);
+  transition: color var(--transition);
+}
+
+.footer-deploy a:hover {
+  color: var(--primary);
+}
+
+.netlify-badge {
+  height: 24px;
+  width: auto;
+  filter: brightness(0.6);
+  transition: filter var(--transition);
+}
+
+.footer-deploy a:hover .netlify-badge {
+  filter: brightness(1);
+}
+
+[data-theme="dark"] .netlify-badge {
+  filter: brightness(0.8) invert(1);
+}
+
+[data-theme="dark"] .footer-deploy a:hover .netlify-badge {
+  filter: brightness(1) invert(1);
 }
 
 /* ========== REVEAL ANIMATION ========== */
