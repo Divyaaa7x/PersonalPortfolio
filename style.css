@@ -928,24 +928,42 @@ img {
               opacity 0.4s ease;
   font-size: 0.95rem;
   font-weight: 500;
+  pointer-events: none;
 }
 
 .toast.show {
   transform: translateX(0);
   opacity: 1;
+  pointer-events: auto;
 }
 
 .toast-icon {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: #28a745;
-  color: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 1rem;
   flex-shrink: 0;
+}
+
+.toast.success .toast-icon {
+  background: #28a745;
+  color: #fff;
+}
+
+.toast.error .toast-icon {
+  background: #f50057;
+  color: #fff;
+}
+
+.toast.error {
+  border-left: 4px solid #f50057;
+}
+
+.toast.success {
+  border-left: 4px solid #28a745;
 }
 
 [data-theme="dark"] .toast {

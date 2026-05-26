@@ -4,6 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sree Divya | Portfolio</title>
+  <link rel="icon" type="image/png" href="images/Screenshot 2026-05-26 163053.png">
+  <link rel="shortcut icon" type="image/png" href="images/Screenshot 2026-05-26 163053.png">
+  <link rel="apple-touch-icon" href="images/Screenshot 2026-05-26 163053.png">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -65,7 +68,7 @@
       </div>
       <div class="hero-image">
         <div class="image-wrapper">
-          <img src="https://via.placeholder.com/400x400/6c63ff/ffffff?text=Your+Photo" alt="Profile Photo">
+          <img src="images/profile.png" alt="Sree Divya Portfolio Profile">
         </div>
       </div>
     </div>
@@ -77,7 +80,7 @@
       <h2 class="section-title">About <span>Me</span></h2>
       <div class="about-container">
         <div class="about-image reveal">
-          <img src="https://via.placeholder.com/350x350/6c63ff/ffffff?text=Your+Photo" alt="About Photo">
+          <img src="images/profile.png" alt="Sree Divya Profile">
         </div>
         <div class="about-content reveal">
           <h3>A Dedicated Developer Based in India</h3>
@@ -250,10 +253,10 @@
         </form>
       </div>
     </div>
-    <!-- Success Toast -->
-    <div id="successToast" class="toast">
-      <span class="toast-icon">&#10003;</span>
-      <span class="toast-text">Message Sent Successfully!</span>
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">
+      <span class="toast-icon" id="toastIcon">&#10003;</span>
+      <span class="toast-text" id="toastText">Message Sent Successfully!</span>
     </div>
   </section>
 
@@ -303,35 +306,17 @@
     const nameError = document.getElementById('nameError');
     const emailError = document.getElementById('emailError');
     const messageError = document.getElementById('messageError');
-    const successToast = document.getElementById('successToast');
-
-    // --- Real-time validation on typing ---
-    nameInput.addEventListener('input', () => validateField(nameInput, nameError, nameInput.value.trim().length >= 2, 'Name must contain at least 2 characters'));
-    emailInput.addEventListener('input', () => validateField(emailInput, emailError, /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInput.value.trim()), 'Invalid Email Address'));
-    messageInput.addEventListener('input', () => validateField(messageInput, messageError, messageInput.value.trim().length >= 10, 'Message must contain at least 10 characters'));
-
-    function validateField(input, errorEl, condition, msg) {
-      const group = input.closest('.input-group');
-      if (input.value.trim() === '') {
-        group.classList.remove('error', 'success');
-        errorEl.textContent = '';
-        return;
-      }
-      if (condition) {
-        group.classList.remove('error');
-        group.classList.add('success');
-        errorEl.textContent = '';
-      } else {
-        group.classList.remove('success');
-        group.classList.add('error');
-        errorEl.textContent = '\u274C ' + msg;
-      }
-    }
+    const toast = document.getElementById('toast');
+    const toastIcon = document.getElementById('toastIcon');
+    const toastText = document.getElementById('toastText');
 
     // --- Show toast ---
-    function showToast() {
-      successToast.classList.add('show');
-      setTimeout(() => successToast.classList.remove('show'), 4000);
+    function showToast(type, message) {
+      toast.className = 'toast ' + type;
+      toastIcon.textContent = type === 'success' ? '\u2713' : '\u2717';
+      toastText.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 4000);
     }
 
     // --- Submit handler ---
@@ -375,16 +360,11 @@
         submitBtn.disabled = false;
         contactForm.reset();
         groups.forEach(g => g.classList.remove('success'));
-        showToast();
+        showToast('success', 'Message Sent Successfully!');
       } catch (err) {
         submitBtn.classList.remove('loading');
         submitBtn.disabled = false;
-        submitBtn.textContent = 'Failed \u2014 try again';
-        submitBtn.style.background = '#f50057';
-        setTimeout(() => {
-          submitBtn.innerHTML = '<span class="btn-text">Send Message</span><span class="spinner"></span>';
-          submitBtn.style.background = '';
-        }, 3000);
+        showToast('error', 'Failed to Send Message');
       }
     });
   </script>
